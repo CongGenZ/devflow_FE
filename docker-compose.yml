@@ -1,0 +1,19 @@
+services:
+  frontend:
+    build:
+      context: .
+      args:
+        # Not VITE_API_BASE_URL: compose would pick up the dev value from .env
+        VITE_API_BASE_URL: ${DOCKER_API_BASE_URL:-/api/v1}
+    image: devflow-fe:latest
+    container_name: devflow-fe
+    ports:
+      - "${FE_PORT:-3080}:80"
+    environment:
+      # Standalone: reach the backend through the port it publishes on the host.
+      # Override BACKEND_URL for a remote server, e.g. https://api.example.com
+      BACKEND_URL: ${BACKEND_URL:-http://host.docker.internal:8088}
+    extra_hosts:
+      # Makes host.docker.internal work on Linux too (built in on Docker Desktop)
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
